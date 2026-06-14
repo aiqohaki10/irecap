@@ -62,7 +62,7 @@ export function useTransactions(userId) {
       loadTransactions(); // refresh data
     } catch (err) {
       console.error('Error adding transaction:', err.message);
-      alert('Gagal menyimpan transaksi');
+      alert('Gagal menyimpan transaksi: ' + err.message);
     }
   };
 
@@ -73,7 +73,7 @@ export function useTransactions(userId) {
       loadTransactions(); // refresh data
     } catch (err) {
       console.error('Error deleting transaction:', err.message);
-      alert('Gagal menghapus transaksi');
+      alert('Gagal menghapus transaksi: ' + err.message);
     }
   };
 
@@ -93,7 +93,7 @@ export function useTransactions(userId) {
       loadTransactions(); // refresh data
     } catch (err) {
       console.error('Error updating transaction:', err.message);
-      alert('Gagal mengubah transaksi');
+      alert('Gagal mengubah transaksi: ' + err.message);
     }
   };
 

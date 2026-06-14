@@ -92,7 +92,7 @@ export default function App() {
             </div>
           </div>
           <div className="app-header-date" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--text2)', fontFamily: 'var(--font-mono)', letterSpacing: '-0.02em' }}>
+            <div className="user-email" style={{ fontSize: 11, fontWeight: 500, color: 'var(--text2)', fontFamily: 'var(--font-mono)', letterSpacing: '-0.02em' }}>
               {user.email}
             </div>
             <button onClick={signOut} style={{
@@ -132,7 +132,7 @@ export default function App() {
           </div>
         </div>
         <div className="app-header-date" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--text2)', fontFamily: 'var(--font-mono)', letterSpacing: '-0.02em' }}>
+          <div className="user-email" style={{ fontSize: 11, fontWeight: 500, color: 'var(--text2)', fontFamily: 'var(--font-mono)', letterSpacing: '-0.02em' }}>
             {user.email}
           </div>
           <button onClick={() => setShowSettings(true)} style={{
