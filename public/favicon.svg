@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0891b2;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2563eb;stop-opacity:1" />
+    </linearGradient>
+    <clipPath id="clip">
+      <rect rx="8" width="32" height="32"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background rounded square -->
+  <rect width="32" height="32" rx="8" fill="url(#grad)"/>
+
+  <!-- Letter "i" stylized -->
+  <!-- dot -->
+  <circle cx="11" cy="9" r="2.2" fill="white"/>
+  <!-- stem -->
+  <rect x="9" y="13" width="4" height="11" rx="1.5" fill="white"/>
+
+  <!-- Letter "R" -->
+  <rect x="17" y="8" width="3.5" height="16" rx="1.5" fill="white"/>
+  <!-- R top bump -->
+  <path d="M20.5 8 Q27 8 27 13 Q27 17 20.5 17 L20.5 8Z" fill="white"/>
+  <!-- R inner cutout -->
+  <path d="M20.5 9.5 Q25 9.5 25 13 Q25 16 20.5 16 L20.5 9.5Z" fill="url(#grad)"/>
+  <!-- R leg -->
+  <path d="M21 17 L27 24 Q27.8 25 26.2 25 L24.5 25 Q23.5 25 22.8 24 L17.5 17Z" fill="white"/>
+</svg>
