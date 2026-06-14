@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from './hooks/useAuth';
 import { useTransactions } from './hooks/useTransactions';
 import { formatRp } from './utils/format';
 import { exportCSV, exportExcel } from './utils/export';
@@ -6,6 +7,8 @@ import StatCard from './components/StatCard';
 import TransactionForm from './components/TransactionForm';
 import TransactionTable from './components/TransactionTable';
 import FilterBar from './components/FilterBar';
+import AuthPage from './components/AuthPage';
+import ProfileSettings from './components/ProfileSettings';
 
 function Btn({ children, onClick, color = 'default', small }) {
   const colors = {
@@ -33,9 +36,26 @@ function Btn({ children, onClick, color = 'default', small }) {
 }
 
 export default function App() {
-  const { filtered, summary, filters, setFilters, add, remove, update, transactions } = useTransactions();
+  const { user, loading: authLoading, signOut } = useAuth();
+  
+  // Hanya panggil hook transactions jika user ada (hindari query tak berizin)
+  const { filtered, summary, filters, setFilters, add, remove, update, transactions, loading: txLoading } = useTransactions(user?.id);
+  
   const [editData, setEditData] = useState(null);
   const [showForm, setShowForm] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+
+  if (authLoading) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--bg)', color: 'var(--text2)' }}>
+        Memuat...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthPage />;
+  }
 
   const handleSubmit = (data) => {
     if (editData) { update(editData.id, data); setEditData(null); }
@@ -50,6 +70,44 @@ export default function App() {
   };
 
   const profitPos = summary.totalUntung >= 0;
+
+  if (showSettings) {
+    return (
+      <div className="app-container">
+        <div className="app-header">
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+            <div style={{
+              fontFamily: 'var(--font-sans)',
+              fontSize: 26,
+              fontWeight: 800,
+              background: 'linear-gradient(90deg, var(--cyan), var(--blue))',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              letterSpacing: '-0.05em',
+            }}>
+              iRekap
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--text2)', letterSpacing: '-0.01em' }}>
+              Pro
+            </div>
+          </div>
+          <div className="app-header-date" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--text2)', fontFamily: 'var(--font-mono)', letterSpacing: '-0.02em' }}>
+              {user.email}
+            </div>
+            <button onClick={signOut} style={{
+               background: 'transparent', border: '1px solid var(--border)',
+               color: 'var(--text2)', borderRadius: 6, padding: '4px 8px',
+               fontSize: 11, fontWeight: 600, cursor: 'pointer'
+            }}>
+              Logout
+            </button>
+          </div>
+        </div>
+        <ProfileSettings onBack={() => setShowSettings(false)} />
+      </div>
+    );
+  }
 
   return (
     <div className="app-container">
@@ -70,11 +128,28 @@ export default function App() {
             iRekap
           </div>
           <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--text2)', letterSpacing: '-0.01em' }}>
-            Rekap Penjualan iPhone
+            Pro
           </div>
         </div>
-        <div className="app-header-date" style={{ fontSize: 11, fontWeight: 500, color: 'var(--text2)', fontFamily: 'var(--font-mono)', letterSpacing: '-0.02em' }}>
-          {new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+        <div className="app-header-date" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--text2)', fontFamily: 'var(--font-mono)', letterSpacing: '-0.02em' }}>
+            {user.email}
+          </div>
+          <button onClick={() => setShowSettings(true)} style={{
+             background: 'transparent', border: 'none',
+             color: 'var(--blue)', padding: '4px 8px',
+             fontSize: 12, fontWeight: 700, cursor: 'pointer',
+             fontFamily: 'var(--font-sans)'
+          }}>
+            ⚙️ Pengaturan
+          </button>
+          <button onClick={signOut} style={{
+             background: 'var(--red-bg)', border: '1px solid var(--red-b)',
+             color: 'var(--red)', borderRadius: 6, padding: '4px 10px',
+             fontSize: 11, fontWeight: 600, cursor: 'pointer'
+          }}>
+            Logout
+          </button>
         </div>
       </div>
 
@@ -138,11 +213,12 @@ export default function App() {
       </div>
 
       {/* Table Section */}
-      <div className="section-card" style={{ marginBottom: 0 }}>
+      <div className="section-card" style={{ marginBottom: 0, position: 'relative' }}>
         <div className="section-header" style={{ marginBottom: 14 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ width: 6, height: 20, borderRadius: 3, background: 'var(--green)' }} />
             <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text2)' }}>Daftar Transaksi</span>
+            {txLoading && <span style={{ fontSize: 11, color: 'var(--text3)' }}>Memuat...</span>}
           </div>
           <div className="export-row">
             <Btn small onClick={() => exportCSV(filtered)}>↓ <span className="btn-label-long">CSV</span></Btn>
@@ -154,7 +230,7 @@ export default function App() {
       </div>
 
       <div style={{ textAlign: 'center', fontSize: 11, color: 'var(--text3)', paddingTop: 20, fontFamily: 'var(--font-mono)', letterSpacing: '-0.01em' }}>
-        Data tersimpan di browser lokal · Export CSV / Excel kapan saja
+        Data aman tersimpan di cloud (Supabase) · Export CSV / Excel kapan saja
       </div>
     </div>
   );

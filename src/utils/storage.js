@@ -1,32 +1,4 @@
 // utils/storage.js
-const KEY = 'irekap_transactions';
-
-export function getAll() {
-  try { return JSON.parse(localStorage.getItem(KEY) || '[]'); }
-  catch { return []; }
-}
-
-export function save(transactions) {
-  localStorage.setItem(KEY, JSON.stringify(transactions));
-}
-
-export function addTransaction(tx) {
-  const all = getAll();
-  const newTx = { ...tx, id: Date.now().toString(), createdAt: new Date().toISOString() };
-  all.push(newTx);
-  save(all);
-  return newTx;
-}
-
-export function deleteTransaction(id) {
-  const all = getAll().filter(tx => tx.id !== id);
-  save(all);
-}
-
-export function updateTransaction(id, data) {
-  const all = getAll().map(tx => tx.id === id ? { ...tx, ...data } : tx);
-  save(all);
-}
 
 export function getSummary(transactions) {
   const totalTransaksi = transactions.length;
